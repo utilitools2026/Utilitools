@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="UtiliTools — ferramentas online gratuitas para cálculos, texto, PDF, cores, tempo e diversão.">
+  <meta name="theme-color" content="#ffffff">
+  <title>UtiliTools — Ferramentas online gratuitas</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#"><span class="logo">U</span> UtiliTools</a>
+  <label class="search"><span>⌕</span><input id="search" placeholder="Pesquisar ferramentas..." aria-label="Pesquisar ferramentas"></label>
+  <button id="theme" class="iconbtn" aria-label="Alternar tema">☾</button>
+</header>
+<main>
+  <section class="hero">
+    <p class="eyebrow">SIMPLES · GRATUITO · ONLINE</p>
+    <h1>Pequenas ferramentas.<br><span>Grandes soluções.</span></h1>
+    <p>Encontra rapidamente a ferramenta certa para o teu dia.</p>
+    <div class="quick"><span>✓ Sem registo</span><span>✓ Fácil de usar</span><span>✓ Grátis</span></div>
+  </section>
+  <nav class="tabs" id="tabs"></nav>
+  <section class="sectionhead"><div><p class="eyebrow">EXPLORAR</p><h2 id="sectionTitle">Todas as ferramentas</h2></div><span id="count"></span></section>
+  <section id="tools" class="tools"></section>
+  <section class="workspace" id="workspace" hidden>
+    <button class="back" id="back">← Voltar às ferramentas</button>
+    <div id="toolPanel"></div>
+  </section>
+  <section class="note"><strong>Em desenvolvimento</strong><p>O UtiliTools está a começar. Algumas ferramentas avançadas, como operações complexas com PDF, serão acrescentadas nas próximas versões.</p></section>
+</main>
+<footer>© <span id="year"></span> UtiliTools · Ferramentas úteis para todos</footer>
+<script src="app.js"></script>
+</body>
+</html>
