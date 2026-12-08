@@ -70,6 +70,45 @@ console.error(error);
 }
 };`;
 break;
+case "Dividir PDFs":
+body=`<div class="field"><label>Escolhe um ficheiro PDF</label><input id="pdfFile" type="file" accept="application/pdf"></div>
+<div class="field"><label>Páginas a extrair (ex.: 1,3,5-7)</label><input id="pages" type="text" placeholder="1,3,5-7"></div>
+<button class="action" id="split">Dividir PDF</button>
+<div class="result" id="res"></div>`;
+action=`$("#split").onclick=async()=>{
+let file=$("#pdfFile").files[0];
+if(!file){$("#res").textContent="Escolhe um PDF.";return;}
+try{
+if(!window.PDFLib){
+let script=document.createElement("script");
+script.src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js";
+document.head.appendChild(script);
+await new Promise((resolve,reject)=>{script.onload=resolve;script.onerror=reject;});
+}
+let pdf=await PDFLib.PDFDocument.load(await file.arrayBuffer());
+let total=pdf.getPageCount();
+let pages=[];
+let parts=$("#pages").value.split(",");
+for(let part of parts){
+let range=part.trim().split("-");
+let start=Number(range[0]),end=Number(range[1]||range[0]);
+if(!Number.isInteger(start)||!Number.isInteger(end)||start<1||end<start||end>total)throw Error("Páginas inválidas");
+for(let n=start;n<=end;n++)if(!pages.includes(n-1))pages.push(n-1);
+}
+if(!pages.length)throw Error("Indica as páginas.");
+let output=await PDFLib.PDFDocument.create();
+let copied=await output.copyPages(pdf,pages);
+copied.forEach(p=>output.addPage(p));
+let bytes=await output.save();
+let url=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}));
+let link=document.createElement("a");
+link.href=url;link.download="PDF-dividido.pdf";link.click();
+setTimeout(()=>URL.revokeObjectURL(url),1000);
+$("#res").textContent="PDF criado com sucesso!";
+}catch(e){$("#res").textContent="Não foi possível dividir. Verifica as páginas indicadas.";console.error(e);}
+};`;
+break;
+
  default:body=`<div class="result">Esta ferramenta está prevista para uma próxima atualização. Podes voltar às ferramentas e experimentar outra opção.</div>`;
 }
 panel(t.name,t.desc,body);try{(new Function(action))();}catch(e){console.error(e)}
