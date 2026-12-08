@@ -35,7 +35,42 @@ case "Gerador de paletas":body=`<button class="action" id="go">Gerar paleta</but
 case "Texto para Morse":body=`<div class="field"><label>Texto</label><textarea id="txt"></textarea></div><button class="action" id="go">Converter</button><div class="result" id="res"></div>`;action=`$("#go").onclick=()=>{let m={a:".-",b:"-...",c:"-.-.",d:"-..",e:".",f:"..-.",g:"--.",h:"....",i:"..",j:".---",k:"-.-",l:".-..",m:"--",n:"-.",o:"---",p:".--.",q:"--.-",r:".-.",s:"...",t:"-",u:"..-",v:"...-",w:".--",x:"-..-",y:"-.--",z:"--.."," ":"/"};$("#res").textContent=$("#txt").value.toLowerCase().split("").map(c=>m[c]||c).join(" ");};`;break;
 case "Calendário":body=`<div class="result" id="res"></div>`;action=`$("#res").textContent=new Date().toLocaleDateString("pt-PT",{weekday:"long",year:"numeric",month:"long",day:"numeric"});`;break;
 case "Contador de dias entre datas":body=field("Data inicial","a","","date")+field("Data final","b","","date")+`<button class="action" id="go">Calcular</button><div class="result" id="res"></div>`;action=`$("#go").onclick=()=>$("#res").textContent=$("#a").value&&$("#b").value?Math.abs(Math.round((new Date($("#b").value)-new Date($("#a").value))/86400000))+" dias":"Escolhe as duas datas.";`;break;
-default:body=`<div class="result">Esta ferramenta está prevista para uma próxima atualização. Podes voltar às ferramentas e experimentar outra opção.</div>`;
+
+case "Juntar PDFs":
+body=`<div class="field"><label>Escolhe os ficheiros PDF (dois ou mais)</label><input id="pdfFiles" type="file" accept="application/pdf" multiple></div><button class="action" id="merge">Juntar PDFs</button><div class="result" id="res"></div>`;
+action=`$("#merge").onclick=async()=>{
+let files=$("#pdfFiles").files;
+if(files.length<2){$("#res").textContent="Escolhe pelo menos dois PDFs.";return;}
+$("#res").textContent="A juntar os ficheiros...";
+try{
+if(!window.PDFLib){
+let script=document.createElement("script");
+script.src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js";
+document.head.appendChild(script);
+await new Promise((resolve,reject)=>{script.onload=resolve;script.onerror=reject;});
+}
+let merged=await PDFLib.PDFDocument.create();
+for(let file of files){
+let bytes=await file.arrayBuffer();
+let pdf=await PDFLib.PDFDocument.load(bytes);
+let pages=await merged.copyPages(pdf,pdf.getPageIndices());
+pages.forEach(page=>merged.addPage(page));
+}
+let result=await merged.save();
+let url=URL.createObjectURL(new Blob([result],{type:"application/pdf"}));
+let link=document.createElement("a");
+link.href=url;
+link.download="PDF-junto.pdf";
+link.click();
+setTimeout(()=>URL.revokeObjectURL(url),1000);
+$("#res").textContent="PDFs unidos com sucesso!";
+}catch(error){
+$("#res").textContent="Não foi possível juntar os PDFs. Verifica se os ficheiros são válidos.";
+console.error(error);
+}
+};`;
+break;
+ default:body=`<div class="result">Esta ferramenta está prevista para uma próxima atualização. Podes voltar às ferramentas e experimentar outra opção.</div>`;
 }
 panel(t.name,t.desc,body);try{(new Function(action))();}catch(e){console.error(e)}
 }
